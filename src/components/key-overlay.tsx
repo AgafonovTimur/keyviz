@@ -5,7 +5,7 @@ import { alignmentForColumn, alignmentForRow } from "@/types/style";
 import { AnimatePresence, motion, Variants } from "motion/react";
 import { useMemo } from "react";
 import { Keycap } from "./keycaps";
-import { KeyEvent } from "@/types/event";
+import { isCombo, KeyEvent } from "@/types/event";
 
 
 const fadeVariants: Variants = {
@@ -29,8 +29,10 @@ export const KeyOverlay = () => {
 
     const containerStyle = {
         flexDirection: appearance.flexDirection,
-        paddingBlock: appearance.marginY,
-        paddingInline: appearance.marginX,
+        paddingTop: appearance.alignment.startsWith("top") ? appearance.marginY : 0,
+        paddingBottom: appearance.alignment.startsWith("bottom") ? appearance.marginY : 0,
+        paddingLeft: appearance.alignment.endsWith("left") ? appearance.marginX : 0,
+        paddingRight: appearance.alignment.endsWith("right") ? appearance.marginX : 0,
         // centered alignment: margin X can't move it, so shift it by offsetX
         ...(appearance.alignment.endsWith("-center") && { transform: `translateX(${appearance.offsetX ?? 0}px)` }),
         alignItems: alignment.alignItems,
@@ -76,11 +78,11 @@ export const KeyOverlay = () => {
         }
     }, [appearance.animation, text.size]);
 
-    // several keys in a group are drawn as one keycap; it keeps the first key's
+    // a Ctrl/Shift/Alt shortcut is drawn as one keycap; it keeps the first key's
     // React key so it grows in place instead of being swapped out
-    const toCaps = (keys: KeyEvent[]) => keys.length > 1
-        ? [{ id: keys[0].name, event: keys[keys.length - 1], combo: keys }]
-        : keys.map(event => ({ id: event.name, event, combo: undefined }));
+    const toCaps = (keys: KeyEvent[]) => isCombo(keys.map(key => key.name))
+        ? [{ id: keys[0].name, event: keys[keys.length - 1], combo: keys, lastest: true }]
+        : keys.map((event, index) => ({ id: event.name, event, combo: undefined, lastest: index === keys.length - 1 }));
 
     if (appearance.animation === "none") {
         return (
@@ -91,12 +93,12 @@ export const KeyOverlay = () => {
                         style={groupStyle}
                         className={background.enabled ? "overflow-hidden" : ""}
                     >
-                        {toCaps(group.keys).map(({ id, event, combo }) => (
+                        {toCaps(group.keys).map(({ id, event, combo, lastest }) => (
                             <Keycap
                                 key={id}
                                 event={event}
                                 combo={combo}
-                                lastest={true}
+                                lastest={lastest}
                                 isPressed={groups.length - 1 === groupIndex && event.in(pressedKeys)}
                             />
                         ))}
@@ -125,7 +127,7 @@ export const KeyOverlay = () => {
                         }}
                     >
                         <AnimatePresence>
-                            {toCaps(group.keys).map(({ id, event, combo }) => (
+                            {toCaps(group.keys).map(({ id, event, combo, lastest }) => (
                                 <motion.div
                                     key={id}
                                     layout="position"
@@ -142,7 +144,7 @@ export const KeyOverlay = () => {
                                     <Keycap
                                         event={event}
                                         combo={combo}
-                                        lastest={true}
+                                        lastest={lastest}
                                         isPressed={groups.length - 1 === groupIndex && event.in(pressedKeys)}
                                     />
                                 </motion.div>

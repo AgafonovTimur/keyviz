@@ -114,8 +114,7 @@ export const AppearanceSettings = () => {
                     onChange={centered
                         ? (offsetX => setAppearance({ offsetX }))
                         : linked ? (marginX => { setAppearance({ marginX }); setAppearance({ marginY: marginX }); }) : (marginX => setAppearance({ marginX }))}
-                    min={centered ? -2000 : 0}
-                    max={centered ? 2000 : 200}
+                    min={centered ? -Infinity : 0}
                     step={1}
                     icon={<span className="ml-0.5 text-xs font-medium">X</span>}
                     className="w-18"
@@ -138,7 +137,6 @@ export const AppearanceSettings = () => {
                     value={appearance.marginY}
                     onChange={(marginY) => setAppearance({ marginY })}
                     min={0}
-                    max={200}
                     step={1}
                     icon={<span className="ml-0.5 text-xs font-medium">Y</span>}
                     className="w-18"

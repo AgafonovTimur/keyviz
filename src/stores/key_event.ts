@@ -1,4 +1,4 @@
-import { EventPayload, KeyEvent, MappedKeys, MODIFIERS, MouseButton, MouseButtonEvent, MouseMoveEvent, MouseWheelEvent, RawKey, RawKeyEvent } from "@/types/event";
+import { EventPayload, isCombo, KeyEvent, MappedKeys, MODIFIERS, MouseButton, MouseButtonEvent, MouseMoveEvent, MouseWheelEvent, RawKey, RawKeyEvent } from "@/types/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { tauriStorage } from "./storage";
@@ -211,6 +211,10 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
                         groupKeys.push(key);
                         groups.push({ keys: groupKeys, createdAt });
                     } else {
+                        // shortcut: a released key leaves it, Ctrl+C then Ctrl+V shows "Ctrl + V"
+                        if (isCombo(groups[last].keys.map(gKey => gKey.name))) {
+                            groups[last].keys = groups[last].keys.filter(gKey => gKey.in(pressedKeys));
+                        }
                         groups[last].keys.push(key);
                     }
                 }

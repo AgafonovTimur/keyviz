@@ -200,6 +200,20 @@ export const MODIFIERS = new Set<string>([
   RawKey.Function,
 ]);
 
+// Ctrl, Shift, Alt or Win held first makes a shortcut: "Ctrl + C"
+const COMBO_MODIFIERS = new Set<string>([
+  RawKey.ShiftLeft,
+  RawKey.ShiftRight,
+  RawKey.ControlLeft,
+  RawKey.ControlRight,
+  RawKey.Alt,
+  RawKey.MetaLeft,
+  RawKey.MetaRight,
+]);
+
+export const isCombo = (names: string[]) =>
+  names.length > 1 && MODIFIERS.has(names[0]) && names.some(name => COMBO_MODIFIERS.has(name));
+
 export class KeyEvent {
   name: string;
   pressedCount: number;
