@@ -66,8 +66,8 @@ mod windows_topmost {
         UI::{
             Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK},
             WindowsAndMessaging::{
-                SetWindowPos, EVENT_SYSTEM_FOREGROUND, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE,
-                SWP_NOOWNERZORDER, SWP_NOSIZE, WINEVENT_OUTOFCONTEXT,
+                SetWindowPos, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MENUPOPUPSTART, HWND_TOPMOST,
+                SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE, WINEVENT_OUTOFCONTEXT,
             },
         },
     };
@@ -75,6 +75,7 @@ mod windows_topmost {
     thread_local! {
         static OVERLAY: Cell<HWND> = Cell::new(HWND(0));
         static HOOK: Cell<HWINEVENTHOOK> = Cell::new(HWINEVENTHOOK(0));
+        static MENU_HOOK: Cell<HWINEVENTHOOK> = Cell::new(HWINEVENTHOOK(0));
     }
 
     fn raise_overlay(hwnd: HWND) -> windows::core::Result<()> {
@@ -111,6 +112,23 @@ mod windows_topmost {
         });
     }
 
+    // the tray menu must be drawn above the taskbar, not under it
+    unsafe extern "system" fn on_menu_opened(
+        _hook: HWINEVENTHOOK,
+        _event: u32,
+        hwnd: HWND,
+        _object: i32,
+        _child: i32,
+        _thread: u32,
+        _time: u32,
+    ) {
+        if hwnd.0 != 0 {
+            if let Err(error) = raise_overlay(hwnd) {
+                eprintln!("Failed to raise the tray menu: {error}");
+            }
+        }
+    }
+
     pub fn start(hwnd: isize) {
         let hwnd = HWND(hwnd);
         raise_overlay(hwnd).expect("Failed to put visualization window on top");
@@ -135,10 +153,30 @@ mod windows_topmost {
             std::io::Error::last_os_error()
         );
         HOOK.with(|stored| stored.set(hook));
+
+        // only menus of this process
+        let menu_hook = unsafe {
+            SetWinEventHook(
+                EVENT_SYSTEM_MENUPOPUPSTART,
+                EVENT_SYSTEM_MENUPOPUPSTART,
+                HMODULE(0),
+                Some(on_menu_opened),
+                std::process::id(),
+                0,
+                WINEVENT_OUTOFCONTEXT,
+            )
+        };
+        MENU_HOOK.with(|stored| stored.set(menu_hook));
     }
 
     pub fn stop() {
         OVERLAY.with(|overlay| overlay.set(HWND(0)));
+        MENU_HOOK.with(|stored| {
+            let hook = stored.replace(HWINEVENTHOOK(0));
+            if hook.0 != 0 {
+                let _ = unsafe { UnhookWinEvent(hook) };
+            }
+        });
         HOOK.with(|stored| {
             let hook = stored.replace(HWINEVENTHOOK(0));
             if hook.0 != 0 && !unsafe { UnhookWinEvent(hook) }.as_bool() {

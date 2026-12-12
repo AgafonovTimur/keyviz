@@ -32,12 +32,15 @@ export function NumberScrubber({
   const [isDragging, setIsDragging] = useState(false);
   const startX = useRef<number>(0);
   const startValue = useRef<number>(0);
+  // text being typed, so that a leading "-" is not replaced by the old number
+  const [draft, setDraft] = useState<string | null>(null);
 
   // Helper to clamp value between min and max
   const clamp = (val: number) => Math.min(Math.max(val, min), max);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault(); // Prevent text selection
+    setDraft(null);
     setIsDragging(true);
     startX.current = e.clientX;
     startValue.current = value;
@@ -110,8 +113,10 @@ export function NumberScrubber({
         {/* The Input */}
         <Input
           type="number"
-          value={value}
+          value={draft ?? value}
+          onBlur={() => setDraft(null)}
           onChange={(e) => {
+            setDraft(e.target.value);
             const val = parseFloat(e.target.value);
             if (!isNaN(val)) onChange(clamp(val));
           }}

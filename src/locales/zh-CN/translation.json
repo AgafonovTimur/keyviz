@@ -124,6 +124,8 @@
   "searchForACommandToRun": "搜索要运行的命令...",
   "secondary": "副色",
   "selectAll": "（全选）",
+  "selectAll": "全选",
+  "clearAll": "清除选择",
   "selectDisplay": "选择显示器",
   "selectOptions": "选择选项",
   "selectWhichKeysToDisplayHoldDownCtrlTo": "选择要显示的按键。按住 Ctrl 可切换相关按键。",

@@ -2,9 +2,10 @@ import { darken, lighten } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
 import type { KeycapProps } from ".";
 import { KeycapBase } from "./base";
+import { ComboLabel } from "./combo-label";
 import { PressCount } from "./press-count";
 
-export const LaptopKeycap = ({ event, lastest, isPressed }: KeycapProps) => {
+export const LaptopKeycap = ({ event, lastest, isPressed, combo }: KeycapProps) => {
     const color = useKeyStyle((state) => state.color);
     const text = useKeyStyle((state) => state.text);
     const border = useKeyStyle((state) => state.border);
@@ -44,7 +45,7 @@ export const LaptopKeycap = ({ event, lastest, isPressed }: KeycapProps) => {
             }}
         >
             {(showPressCount && lastest && event.pressedCount > 1) && <PressCount count={event.pressedCount} />}
-            <KeycapBase event={event} />
+            {combo ? <ComboLabel keys={combo} /> : <KeycapBase event={event} />}
         </div>
     );
 };

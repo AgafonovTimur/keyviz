@@ -124,6 +124,8 @@
   "searchForACommandToRun": "Search for a command to run...",
   "secondary": "Secondary",
   "selectAll": "(Select All)",
+  "selectAll": "Select all",
+  "clearAll": "Clear all",
   "selectDisplay": "Select Display",
   "selectOptions": "Select options",
   "selectWhichKeysToDisplayHoldDownCtrlTo": "Select which keys to display. Hold down Ctrl to toggle related keys.",

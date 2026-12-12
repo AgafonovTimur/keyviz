@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { keymaps } from "@/lib/keymaps";
 import { cn } from "@/lib/utils";
@@ -91,7 +92,7 @@ const ButtonKey: React.FC<{
         !flexGrow && 'w-10 h-10',
         'flex items-center justify-center text-xs text-primary text-center bg-secondary rounded-lg cursor-pointer',
         className,
-        !enabled && 'opacity-50',
+        enabled ? 'bg-yellow-100 dark:bg-yellow-400/25' : 'opacity-50',
         isHighlighted ? 'outline-2 outline-blue-500' : 'hover:outline-2 hover:outline-blue-500'
       )}
       style={{
@@ -109,6 +110,7 @@ export const CustomFilter = () => {
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'Keyboard' | 'Mouse' | 'Numpad'>('Keyboard');
   const showMouseEvents = useKeyEvent(state => state.showMouseEvents);
+  const setAllowedKeys = useKeyEvent(state => state.setAllowedKeys);
   const [isCtrlHeld, setIsCtrlHeld] = useState(false);
   const [hoveredKey, setHoveredKey] = useState<string | undefined>(undefined);
   const [hoveredCategory, setHoveredCategory] = useState<string | undefined>(undefined);
@@ -299,6 +301,10 @@ export const CustomFilter = () => {
           </div>
         }
 
+        <div className="flex items-center gap-3">
+        <Button variant="outline" size="sm" onClick={() => setAllowedKeys(Object.values(RawKey))}>
+          {t('selectAll', 'Select all')}
+        </Button>
         <ToggleGroup
           type="single"
           spacing={4}
@@ -323,6 +329,10 @@ export const CustomFilter = () => {
           }
           <ToggleGroupItem value="Numpad">{t('numpad', 'Numpad')}</ToggleGroupItem>
         </ToggleGroup>
+        <Button variant="outline" size="sm" onClick={() => setAllowedKeys([])}>
+          {t('clearAll', 'Clear all')}
+        </Button>
+        </div>
       </div>
     </KeyboardContext.Provider>
   );

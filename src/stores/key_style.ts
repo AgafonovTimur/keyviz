@@ -16,6 +16,7 @@ export interface AppearanceSettings {
     alignment: Alignment;
     marginX: number;
     marginY: number;
+    offsetX?: number; // left/right shift for top-center and bottom-center
     animation: "none" | "fade" | "zoom" | "float" | "slide";
     animationDuration: number;
     style: "minimal" | "laptop" | "lowprofile" | "pbt";

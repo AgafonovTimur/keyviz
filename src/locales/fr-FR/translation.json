@@ -124,6 +124,8 @@
   "searchForACommandToRun": "Rechercher une commande à exécuter...",
   "secondary": "Secondaire",
   "selectAll": "(Tout sélectionner)",
+  "selectAll": "Tout sélectionner",
+  "clearAll": "Tout désélectionner",
   "selectDisplay": "Sélectionner un écran",
   "selectOptions": "Sélectionner des options",
   "selectWhichKeysToDisplayHoldDownCtrlTo": "Choisissez les touches à afficher. Maintenez Ctrl enfoncée pour sélectionner les touches associées.",

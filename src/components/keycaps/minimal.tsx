@@ -3,8 +3,9 @@ import { easeInOutExpo } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
 import { motion } from "motion/react";
 import type { KeycapProps } from ".";
+import { ComboLabel } from "./combo-label";
 
-export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
+export const MinimalKeycap = ({ event, isPressed, combo }: KeycapProps) => {
     const text = useKeyStyle((state) => state.text);
     const modifier = useKeyStyle((state) => state.modifier);
     const layout = useKeyStyle((state) => state.layout);
@@ -43,7 +44,7 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
             className="flex items-center h-full"
             style={textStyle}
         >
-            {child}
+            {combo ? <ComboLabel keys={combo} /> : child}
         </motion.div>
     );
 };

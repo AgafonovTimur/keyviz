@@ -124,6 +124,8 @@
   "searchForACommandToRun": "Busca un comando que ejecutar...",
   "secondary": "Secundario",
   "selectAll": "(Seleccionar todo)",
+  "selectAll": "Seleccionar todo",
+  "clearAll": "Quitar selección",
   "selectDisplay": "Seleccionar pantalla",
   "selectOptions": "Seleccionar opciones",
   "selectWhichKeysToDisplayHoldDownCtrlTo": "Selecciona las teclas que se mostrarán. Mantén pulsada la tecla Ctrl para alternar las teclas relacionadas.",

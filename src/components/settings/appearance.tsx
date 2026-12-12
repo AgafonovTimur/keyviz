@@ -23,6 +23,10 @@ export const AppearanceSettings = () => {
     const setLingerDurationMs = useKeyEvent(state => state.setLingerDurationMs);
 
     const [marginLinked, setMarginLinked] = useState(appearance.marginX === appearance.marginY);
+    // top-center / bottom-center: X moves the keys left (-) or right (+)
+    const centered = appearance.alignment.endsWith("-center");
+    const linked = marginLinked && !centered;
+
     const [monitors, setMonitors] = useState<Monitor[]>([]);
 
     useEffect(() => {
@@ -106,17 +110,20 @@ export const AppearanceSettings = () => {
             </ItemContent>
             <ItemActions>
                 <NumberScrubber
-                    value={appearance.marginX}
-                    onChange={marginLinked ? (marginX => { setAppearance({ marginX }); setAppearance({ marginY: marginX }); }) : (marginX => setAppearance({ marginX }))}
-                    min={0}
-                    max={200}
+                    value={centered ? appearance.offsetX ?? 0 : appearance.marginX}
+                    onChange={centered
+                        ? (offsetX => setAppearance({ offsetX }))
+                        : linked ? (marginX => { setAppearance({ marginX }); setAppearance({ marginY: marginX }); }) : (marginX => setAppearance({ marginX }))}
+                    min={centered ? -2000 : 0}
+                    max={centered ? 2000 : 200}
                     step={1}
                     icon={<span className="ml-0.5 text-xs font-medium">X</span>}
                     className="w-18"
                 />
                 <Toggle
                     variant="default"
-                    pressed={marginLinked}
+                    pressed={linked}
+                    disabled={centered}
                     onPressedChange={(pressed) => {
                         setMarginLinked(pressed);
                         if (pressed) {
@@ -125,7 +132,7 @@ export const AppearanceSettings = () => {
                     }}
                     aria-label={t('marginLinked', 'Margin linked')}
                 >
-                    <HugeiconsIcon icon={marginLinked ? Link02Icon : Unlink02Icon} size="1em" />
+                    <HugeiconsIcon icon={linked ? Link02Icon : Unlink02Icon} size="1em" />
                 </Toggle>
                 <NumberScrubber
                     value={appearance.marginY}
@@ -135,7 +142,7 @@ export const AppearanceSettings = () => {
                     step={1}
                     icon={<span className="ml-0.5 text-xs font-medium">Y</span>}
                     className="w-18"
-                    disabled={marginLinked}
+                    disabled={linked}
                 />
             </ItemActions>
         </Item>

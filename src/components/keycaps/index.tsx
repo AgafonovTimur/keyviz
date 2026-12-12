@@ -9,6 +9,7 @@ export interface KeycapProps {
     event: KeyEvent;
     isPressed: boolean;
     lastest: boolean;
+    combo?: KeyEvent[];
 }
 
 const components = {

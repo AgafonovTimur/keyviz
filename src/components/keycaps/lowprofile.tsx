@@ -3,9 +3,10 @@ import { useKeyStyle } from "@/stores/key_style";
 import { motion } from "motion/react";
 import type { KeycapProps } from ".";
 import { KeycapBase } from "./base";
+import { ComboLabel } from "./combo-label";
 import { PressCount } from "./press-count";
 
-export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
+export const LowProfileKeycap = ({ event, isPressed, lastest, combo }: KeycapProps) => {
     const color = useKeyStyle((state) => state.color);
     const text = useKeyStyle((state) => state.text);
     const border = useKeyStyle((state) => state.border);
@@ -48,7 +49,7 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
                     background: bgColor,
                 }}
             >
-                <KeycapBase event={event} />
+                {combo ? <ComboLabel keys={combo} /> : <KeycapBase event={event} />}
             </motion.div>
             <div
                 style={{
